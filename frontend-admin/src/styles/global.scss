@@ -1,0 +1,261 @@
+// 全局变量
+$primary-color: #409EFF;
+$success-color: #67C23A;
+$warning-color: #E6A23C;
+$danger-color: #F56C6C;
+$info-color: #909399;
+$bg-color: #F5F7FA;
+$card-bg: #FFFFFF;
+$text-primary: #303133;
+$text-regular: #606266;
+$text-secondary: #909399;
+$border-color: #EBEEF5;
+$card-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+$card-radius: 8px;
+$font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  font-family: $font-family;
+  font-size: 14px;
+  color: $text-primary;
+  background-color: $bg-color;
+}
+
+// 卡片通用样式
+.card {
+  background: $card-bg;
+  border-radius: $card-radius;
+  box-shadow: $card-shadow;
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: $text-primary;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid $border-color;
+}
+
+// 页面容器
+.page-container {
+  padding: 24px;
+  min-height: calc(100vh - 60px);
+}
+
+// 步骤卡片
+.step-card {
+  background: $card-bg;
+  border-radius: $card-radius;
+  box-shadow: $card-shadow;
+  padding: 32px;
+  margin-bottom: 24px;
+  animation: fadeInUp 0.35s ease-out;
+}
+
+// 状态标签
+.status-tag {
+  &.pending { color: $info-color; }
+  &.running { color: $primary-color; }
+  &.completed { color: $success-color; }
+  &.failed { color: $danger-color; }
+  &.cancelled { color: $warning-color; }
+}
+
+// 滚动条美化
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: #C0C4CC;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+// Element Plus 覆盖
+.el-button {
+  border-radius: 6px;
+  transition: all 0.25s ease;
+}
+
+.el-card {
+  border-radius: $card-radius;
+  border: none;
+  box-shadow: $card-shadow;
+}
+
+.el-table {
+  border-radius: $card-radius;
+}
+
+.el-tag {
+  transition: all 0.2s ease;
+}
+
+// 上传区域
+.upload-dragger {
+  .el-upload-dragger {
+    border: 2px dashed $border-color;
+    border-radius: $card-radius;
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+    &:hover {
+      border-color: $primary-color;
+      background-color: rgba(64, 158, 255, 0.02);
+    }
+  }
+}
+
+// 进度条增强
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13px;
+  color: $text-secondary;
+}
+
+// ===== 全局过渡动画 =====
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+// 淡入上移
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// 列表项动画
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+// 上传成功动画
+.upload-success {
+  animation: fadeIn 0.4s ease;
+}
+
+// 测试结果动画
+.test-result {
+  animation: fadeInUp 0.3s ease-out;
+}
+
+// 进度面板动画
+.progress-panel {
+  animation: fadeInUp 0.4s ease-out;
+}
+
+// ===== 响应式设计 =====
+
+// 平板 (<= 1024px)
+@media screen and (max-width: 1024px) {
+  .step-card {
+    padding: 20px;
+  }
+
+  .progress-panel .progress-stats {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .header-row-config {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+}
+
+// 手机 (<= 768px)
+@media screen and (max-width: 768px) {
+  .layout-aside {
+    display: none;
+  }
+
+  .layout-main {
+    padding: 12px !important;
+  }
+
+  .layout-header {
+    padding: 0 12px !important;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .step-card {
+    padding: 16px;
+  }
+
+  .progress-panel .progress-stats {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .el-steps {
+    .el-step__description {
+      display: none;
+    }
+  }
+
+  .host-port-row {
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+
+  .step-actions {
+    flex-direction: column;
+
+    .el-button {
+      width: 100%;
+    }
+  }
+
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .el-dialog {
+    width: 95% !important;
+    margin: 0 auto;
+  }
+}
+
+// 小手机 (<= 480px)
+@media screen and (max-width: 480px) {
+  .progress-panel .progress-stats {
+    grid-template-columns: 1fr !important;
+  }
+
+  .stats-row {
+    grid-template-columns: 1fr !important;
+  }
+}
