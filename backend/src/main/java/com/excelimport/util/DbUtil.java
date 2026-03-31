@@ -2,7 +2,9 @@ package com.excelimport.util;
 
 import com.excelimport.common.BusinessException;
 import com.excelimport.common.enums.DbType;
+import com.excelimport.config.DynamicDataSourceManager;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -10,10 +12,23 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 @Slf4j
+@Component
 public class DbUtil {
 
-    public static Connection getConnection(DbType dbType, String host, int port, String dbName,
+    private final DynamicDataSourceManager dataSourceManager;
+
+    public DbUtil(DynamicDataSourceManager dataSourceManager) {
+        this.dataSourceManager = dataSourceManager;
+    }
+
+    public Connection getConnection(DbType dbType, String host, int port, String dbName,
                                            String username, String password) {
+        return dataSourceManager.getConnection(dbType, host, port, dbName, username, password);
+    }
+
+    @Deprecated
+    public static Connection getConnectionDirect(DbType dbType, String host, int port, String dbName,
+                                                 String username, String password) {
         try {
             Class.forName(dbType.getDriverClass());
             String url = dbType.buildUrl(host, port, dbName);

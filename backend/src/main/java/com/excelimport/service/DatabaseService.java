@@ -3,6 +3,7 @@ package com.excelimport.service;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.excelimport.common.BusinessException;
 import com.excelimport.common.enums.DbType;
+import com.excelimport.config.DynamicDataSourceManager;
 import com.excelimport.dto.DbConnectionDTO;
 import com.excelimport.entity.DbConnection;
 import com.excelimport.mapper.DbConnectionMapper;
@@ -13,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
-import java.time.LocalDateTime;
 import java.util.*;
 
 @Slf4j
@@ -22,13 +22,15 @@ import java.util.*;
 public class DatabaseService {
 
     private final DbConnectionMapper connectionMapper;
+    private final DbUtil dbUtil;
+    private final DynamicDataSourceManager dataSourceManager;
 
     public Map<String, Object> testConnection(DbConnectionDTO dto) {
         Map<String, Object> result = new HashMap<>();
         DbType dbType = DbType.valueOf(dto.getDbType().toUpperCase());
         long start = System.currentTimeMillis();
 
-        try (Connection conn = DbUtil.getConnection(dbType, dto.getHost(), dto.getPort(),
+        try (Connection conn = dbUtil.getConnection(dbType, dto.getHost(), dto.getPort(),
                 dto.getDbName(), dto.getUsername(), dto.getPassword())) {
             DatabaseMetaData meta = conn.getMetaData();
             result.put("success", true);
@@ -74,6 +76,7 @@ public class DatabaseService {
 
     public void deleteConnection(Long id) {
         connectionMapper.deleteById(id);
+        dataSourceManager.invalidateDataSource(id);
         log.info("删除数据库连接: id={}", id);
     }
 
@@ -89,7 +92,7 @@ public class DatabaseService {
         DbConnection dbConn = getConnectionById(connectionId);
         DbType dbType = DbType.valueOf(dbConn.getDbType());
         String password = CryptoUtil.decrypt(dbConn.getPasswordEncrypted());
-        return DbUtil.getConnection(dbType, dbConn.getHost(), dbConn.getPort(),
+        return dbUtil.getConnection(dbType, dbConn.getHost(), dbConn.getPort(),
                 dbConn.getDbName(), dbConn.getUsername(), password);
     }
 
