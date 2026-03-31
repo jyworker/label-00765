@@ -2,29 +2,29 @@ package com.excelimport.util;
 
 import com.excelimport.common.BusinessException;
 import com.excelimport.common.enums.DbType;
+import com.excelimport.config.DynamicDataSourcePoolManager;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.util.Properties;
 
 @Slf4j
+@Component
 public class DbUtil {
+
+    private static DynamicDataSourcePoolManager poolManager;
+
+    @Autowired
+    public void setPoolManager(DynamicDataSourcePoolManager poolManager) {
+        DbUtil.poolManager = poolManager;
+    }
 
     public static Connection getConnection(DbType dbType, String host, int port, String dbName,
                                            String username, String password) {
         try {
-            Class.forName(dbType.getDriverClass());
-            String url = dbType.buildUrl(host, port, dbName);
-            Properties props = new Properties();
-            props.setProperty("user", username);
-            props.setProperty("password", password);
-            props.setProperty("connectTimeout", "10000");
-            props.setProperty("socketTimeout", "30000");
-            return DriverManager.getConnection(url, props);
-        } catch (ClassNotFoundException e) {
-            throw new BusinessException("数据库驱动未找到: " + dbType.getDriverClass());
+            return poolManager.getConnection(dbType, host, port, dbName, username, password);
         } catch (SQLException e) {
             log.error("数据库连接失败: {}", e.getMessage());
             throw new BusinessException("数据库连接失败: " + e.getMessage());
